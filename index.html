@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Our Wedding · Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* Wine-country palette inspired by The Source at Sula */
+    --cream: #f5efe1;
+    --card: #fffaf2;
+    --ink: #382f27;
+    --muted: #978a76;
+    --line: #e7dcc8;
+    --sage: #6f2c3e;       /* primary: deep wine */
+    --sage-deep: #561f2d;
+    --sage-soft: #f2e7e6;
+    --blush: #b15c39;      /* terracotta accent */
+    --blush-soft: #f7e9e0;
+    --gold: #c39a3c;       /* Sula sun gold */
+    --green: #5e6b49;      /* vineyard green */
+    --green-soft: #eaeee1;
+    --shadow: 0 1px 2px rgba(56,47,39,.05), 0 8px 24px rgba(56,47,39,.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, .serif { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; }
+
+  /* ---------- Header ---------- */
+  header {
+    text-align: center;
+    padding: 38px 20px 26px;
+    background: linear-gradient(180deg, #faf5ea 0%, var(--cream) 100%);
+    border-bottom: 1px solid var(--line);
+  }
+  .names {
+    font-size: clamp(34px, 6vw, 56px);
+    letter-spacing: .5px;
+    line-height: 1.05;
+  }
+  .names span { color: var(--blush); font-style: italic; font-size: .8em; }
+  .names .edit { cursor: text; outline: none; }
+  .subhead {
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  .countdown {
+    margin-top: 18px;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 10px 22px;
+    box-shadow: var(--shadow);
+  }
+  .countdown b { font-size: 26px; color: var(--sage-deep); font-family: 'Cormorant Garamond', serif; }
+  .countdown small { color: var(--muted); }
+  .date-line { margin-top: 10px; color: var(--muted); font-size: 14px; }
+  .date-line input {
+    border: none; background: transparent; color: var(--sage-deep);
+    font-family: inherit; font-size: 14px; cursor: pointer;
+  }
+
+  /* ---------- Tabs ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 4px;
+    background: rgba(245,239,225,.9); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 12px;
+  }
+  nav button {
+    border: none; background: transparent; cursor: pointer;
+    font-family: inherit; font-size: 14px; color: var(--muted);
+    padding: 8px 16px; border-radius: 999px; transition: .15s;
+  }
+  nav button:hover { color: var(--ink); }
+  nav button.active { background: var(--sage); color: #fff; }
+
+  /* ---------- Layout ---------- */
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 80px; }
+  .panel { display: none; animation: fade .25s ease; }
+  .panel.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .section-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+  .section-title h2 { font-size: 30px; }
+  .section-title p { color: var(--muted); font-size: 14px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 20px; box-shadow: var(--shadow);
+  }
+  .grid { display: grid; gap: 16px; }
+  .grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 820px) { .grid.cols-4 { grid-template-columns: repeat(2,1fr);} .grid.cols-3{grid-template-columns:1fr;} .grid.cols-2{grid-template-columns:1fr;} }
+
+  .stat .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; }
+  .stat .big { font-family: 'Cormorant Garamond', serif; font-size: 40px; color: var(--sage-deep); line-height: 1.1; margin-top: 4px; }
+  .stat .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+  /* progress */
+  .bar { height: 8px; background: var(--sage-soft); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+  .bar > i { display: block; height: 100%; background: var(--sage); border-radius: 99px; }
+  .bar.blush > i { background: var(--blush); }
+  .bar.gold > i { background: var(--gold); }
+
+  /* buttons */
+  .btn {
+    border: 1px solid var(--sage); background: var(--sage); color: #fff;
+    font-family: inherit; font-size: 13px; padding: 8px 14px; border-radius: 9px;
+    cursor: pointer; transition: .15s;
+  }
+  .btn:hover { background: var(--sage-deep); border-color: var(--sage-deep); }
+  .btn.ghost { background: transparent; color: var(--sage-deep); }
+  .btn.ghost:hover { background: var(--sage-soft); }
+  .btn.sm { padding: 5px 10px; font-size: 12px; }
+
+  /* lists */
+  ul.clean { list-style: none; }
+  .row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 4px; border-bottom: 1px solid var(--line);
+  }
+  .row:last-child { border-bottom: none; }
+  .row .grow { flex: 1; min-width: 0; }
+  .row .muted { color: var(--muted); font-size: 13px; }
+  .pill { font-size: 11px; padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+  .pill.green { background: var(--green-soft); color: var(--green); }
+  .pill.blush { background: var(--blush-soft); color: var(--blush); }
+  .pill.gray { background: #efe9dd; color: var(--muted); }
+  .pill.gold { background: #f5ecd6; color: #9c7a2e; }
+  .status-sel { width: auto; min-width: 150px; border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; font-size: 12px; cursor: pointer; flex: 0 0 auto; }
+  .status-sel:focus { outline: none; border-color: var(--sage); }
+
+  /* checkbox */
+  .chk { width: 20px; height: 20px; border: 1.5px solid var(--sage); border-radius: 6px; cursor: pointer; flex: none; display: grid; place-items: center; color: transparent; transition: .15s; }
+  .chk.done { background: var(--sage); color: #fff; }
+  .done-text { text-decoration: line-through; color: var(--muted); }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); padding: 10px 8px; border-bottom: 1px solid var(--line); font-weight: 600; }
+  td { padding: 11px 8px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  tr:last-child td { border-bottom: none; }
+  td input, td select { font-family: inherit; font-size: 14px; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .room-table td { padding: 4px; }
+  .room-table td input { border: 1px solid transparent; background: transparent; border-radius: 6px; padding: 6px 8px; width: 100%; }
+  .room-table td input:hover { border-color: var(--line); }
+  .room-table td input:focus { border-color: var(--sage); background: #fff; }
+  .room-table td input[type=number] { text-align: right; }
+
+  /* inputs */
+  input[type=text], input[type=number], input[type=date], select {
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+    font-family: inherit; font-size: 14px; color: var(--ink); background: #fff; width: 100%;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--sage); }
+  .inline-add { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .inline-add input, .inline-add select { width: auto; flex: 1; min-width: 120px; }
+
+  .del { color: var(--muted); cursor: pointer; border: none; background: none; font-size: 16px; padding: 2px 6px; border-radius: 6px; }
+  .del:hover { background: var(--blush-soft); color: var(--blush); }
+
+  .swatches { display: flex; gap: 12px; flex-wrap: wrap; }
+  .swatch { width: 64px; text-align: center; }
+  .swatch .chip { height: 64px; border-radius: 12px; border: 1px solid rgba(0,0,0,.05); }
+  .swatch small { color: var(--muted); font-size: 11px; display: block; margin-top: 6px; }
+
+  .empty { text-align: center; color: var(--muted); padding: 30px; font-style: italic; }
+  .note { font-size: 12px; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 30px; }
+  #syncBadge { position: fixed; bottom: 14px; right: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 6px 13px; font-size: 12px; color: var(--muted); box-shadow: var(--shadow); z-index: 30; }
+  #syncBadge.ok { color: var(--green); border-color: var(--green-soft); }
+  #syncBadge.warn { color: var(--blush); border-color: var(--blush-soft); }
+  .tag-demo { display:inline-block; background: var(--blush-soft); color: var(--blush); font-size: 11px; padding: 3px 10px; border-radius: 99px; margin-left: 8px; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="subhead">We're getting married</div>
+  <h1 class="names"><span class="edit" contenteditable="true" data-key="p1">Harsh</span> <span>&amp;</span> <span class="edit" contenteditable="true" data-key="p2">Sapna</span></h1>
+  <div class="countdown"><b id="cdDays">—</b><small>days to go</small></div>
+  <div class="date-line">Wedding date: <input type="date" id="weddingDate" /></div>
+</header>
+
+<nav id="nav">
+  <button data-tab="dashboard" class="active">Dashboard</button>
+  <button data-tab="checklist">Checklist</button>
+  <button data-tab="budget">Budget</button>
+  <button data-tab="allocation">Guest Allocation</button>
+  <button data-tab="guests">Guests</button>
+  <button data-tab="vendors">Vendors</button>
+  <button data-tab="notes">Notes</button>
+</nav>
+
+<main>
+  <!-- DASHBOARD -->
+  <section class="panel active" id="dashboard">
+    <div class="section-title">
+      <div><h2>Dashboard</h2><p>An at-a-glance view of where things stand.</p></div>
+    </div>
+    <div class="grid cols-4" id="statCards"></div>
+
+    <div class="grid cols-2" style="margin-top:16px;">
+      <div class="card">
+        <h3 style="font-size:22px;margin-bottom:6px;">Coming up next</h3>
+        <p class="note" style="margin-bottom:8px;">Your soonest unfinished tasks.</p>
+        <ul class="clean" id="upcomingTasks"></ul>
+      </div>
+      <div class="card">
+        <h3 style="font-size:22px;margin-bottom:6px;">Budget snapshot</h3>
+        <p class="note" style="margin-bottom:14px;">Where the money is going.</p>
+        <div id="budgetSnapshot"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKLIST -->
+  <section class="panel" id="checklist">
+    <div class="section-title">
+      <div><h2>Checklist</h2><p>Everything that needs doing, by when.</p></div>
+      <span class="note" id="taskSummary"></span>
+    </div>
+    <div class="card">
+      <ul class="clean" id="taskList"></ul>
+      <div class="inline-add">
+        <input type="text" id="taskName" placeholder="Add a task…" />
+        <input type="date" id="taskDue" style="flex:0 0 160px;" />
+        <select id="taskOwner" style="flex:0 0 130px;">
+          <option>Both</option><option>Harsh</option><option>Sapna</option><option>Planner</option>
+        </select>
+        <button class="btn" onclick="addTask()">Add task</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUDGET -->
+  <section class="panel" id="budget">
+    <div class="section-title">
+      <div><h2>Budget</h2><p>Estimated vs. actual vs. paid, by category.</p></div>
+    </div>
+    <div class="grid cols-3" style="margin-bottom:16px;" id="budgetTotals"></div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Category</th><th class="num">Estimated</th><th class="num">Actual</th><th class="num">Paid</th><th></th></tr></thead>
+        <tbody id="budgetRows"></tbody>
+      </table>
+      <div class="inline-add">
+        <input type="text" id="catName" placeholder="Category (e.g. Florist)" />
+        <input type="number" id="catEst" placeholder="Estimated" style="flex:0 0 130px;" />
+        <button class="btn" onclick="addCategory()">Add category</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUESTS -->
+  <section class="panel" id="allocation">
+    <div class="section-title">
+      <div><h2>Guest allocation</h2><p>Room bookings across properties — up to 4 guests per room.</p></div>
+      <span class="note" id="allocSummary"></span>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="section-title" style="margin-bottom:10px;">
+        <div><h3 style="font-size:24px;">Sula Source</h3><p class="note">Main venue accommodation</p></div>
+        <span class="pill green" id="sumSource"></span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="room-table" style="min-width:820px;">
+          <thead><tr>
+            <th style="width:30px;">#</th><th>Guest 1</th><th>Guest 2</th><th>Guest 3</th><th>Guest 4</th>
+            <th class="num" style="width:90px;">Occupants</th><th>Room category</th><th>Building</th><th>Ground/1st floor</th><th style="width:28px;"></th>
+          </tr></thead>
+          <tbody id="rowsSource"></tbody>
+        </table>
+      </div>
+      <div class="inline-add"><button class="btn" onclick="addRoom('source')">+ Add room</button></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="section-title" style="margin-bottom:10px;">
+        <div><h3 style="font-size:24px;">Sula Beyond</h3><p class="note">12 rooms + 2 suites (2 rooms each)</p></div>
+        <span class="pill blush" id="sumBeyond"></span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="room-table" style="min-width:820px;">
+          <thead><tr>
+            <th style="width:30px;">#</th><th>Guest 1</th><th>Guest 2</th><th>Guest 3</th><th>Guest 4</th>
+            <th class="num" style="width:90px;">Occupants</th><th>Room category</th><th>Building</th><th>Ground/1st floor</th><th style="width:28px;"></th>
+          </tr></thead>
+          <tbody id="rowsBeyond"></tbody>
+        </table>
+      </div>
+      <div class="inline-add"><button class="btn" onclick="addRoom('beyond')">+ Add room</button></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin-bottom:10px;">
+        <div><h3 style="font-size:24px;">Vendor Rooms</h3><p class="note">Not part of Sula Source or Sula Beyond</p></div>
+        <span class="pill gold" id="sumVendor"></span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="room-table" style="min-width:820px;">
+          <thead><tr>
+            <th style="width:30px;">#</th><th>Guest 1</th><th>Guest 2</th><th>Guest 3</th><th>Guest 4</th>
+            <th class="num" style="width:90px;">Occupants</th><th>Room category</th><th>Building</th><th>Ground/1st floor</th><th style="width:28px;"></th>
+          </tr></thead>
+          <tbody id="rowsVendor"></tbody>
+        </table>
+      </div>
+      <div class="inline-add"><button class="btn" onclick="addRoom('vendor')">+ Add room</button></div>
+    </div>
+    <datalist id="roomCatList"></datalist>
+  </section>
+
+  <!-- GUESTS (RSVP) -->
+  <section class="panel" id="guests">
+    <div class="section-title">
+      <div><h2>Guests</h2><p>Invite list — who's invited and their RSVP.</p></div>
+      <span class="note" id="guestSummary"></span>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Name / household</th><th>Side</th><th>Invite status</th><th>RSVP</th><th class="num">Party size</th><th></th></tr></thead>
+        <tbody id="guestRows"></tbody>
+      </table>
+      <div class="inline-add">
+        <input type="text" id="gName" placeholder="Guest / household name" />
+        <select id="gSide" style="flex:0 0 110px;"><option>Harsh</option><option>Sapna</option><option>Both</option></select>
+        <select id="gInvite" style="flex:0 0 150px;"><option>Save the date</option><option>Invited</option><option>Not invited</option></select>
+        <select id="gRsvp" style="flex:0 0 120px;"><option>Pending</option><option>Confirmed</option><option>Declined</option></select>
+        <input type="number" id="gCount" placeholder="#" value="1" style="flex:0 0 70px;" />
+        <button class="btn" onclick="addGuest()">Add guest</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VENDORS -->
+  <section class="panel" id="vendors">
+    <div class="section-title">
+      <div><h2>Vendors</h2><p>Filter by category to see who you've contacted, booked or paid.</p></div>
+      <select id="vFilter" onchange="renderVendors()" style="width:auto;min-width:190px;flex:0 0 auto;"></select>
+    </div>
+    <div id="vendorCards"></div>
+    <div class="card" style="margin-top:10px;">
+      <h3 style="font-size:20px;margin-bottom:12px;">Add a vendor</h3>
+      <div class="inline-add" style="margin-top:0;">
+        <input type="text" id="vName" placeholder="Vendor name" />
+        <select id="vCat" style="flex:0 0 175px;"></select>
+        <select id="vStatus" style="flex:0 0 160px;"></select>
+        <input type="text" id="vLink" placeholder="Link to their work (Instagram / website)" />
+        <button class="btn" onclick="addVendor()">Add vendor</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSPIRATION -->
+  <section class="panel" id="notes">
+    <div class="section-title">
+      <div><h2>Notes</h2><p>Ideas, must-haves, songs, reminders — anything.</p></div>
+    </div>
+    <div class="card">
+      <textarea id="ideaNotes" placeholder="Jot down theme ideas, must-haves, songs, anything…" style="width:100%;min-height:320px;border:1px solid var(--line);border-radius:10px;padding:14px;font-family:inherit;font-size:14px;line-height:1.6;resize:vertical;"></textarea>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Changes save &amp; sync automatically · shared with your fiancé · <a href="#" onclick="resetDemo();return false;" style="color:var(--blush)">Reset to sample data</a>
+</footer>
+
+<div id="syncBadge">● connecting…</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ---------------- State ---------------- */
+const KEY = 'weddingPlannerMock_v5';
+const seed = {
+  /* Placeholder only. Real data lives in the cloud (Supabase) and loads at runtime.
+     This is used solely as an offline fallback if the cloud is unreachable. */
+  names: { p1: 'Partner 1', p2: 'Partner 2' },
+  date: '2026-11-14',
+  notes: '',
+  tasks: [
+    { t:'Book the venue', due:'2026-02-01', owner:'Both', done:false },
+    { t:'Lock the guest count', due:'2026-06-15', owner:'Both', done:false },
+  ],
+  budget: [
+    { cat:'Venue', est:0, act:0, paid:0 },
+    { cat:'Catering', est:0, act:0, paid:0 },
+  ],
+  total: 0,
+  alloc: { source: [], beyond: [], vendor: [] },
+  guests: [
+    { name:'Sample guest', side:'Both', invite:'Invited', rsvp:'Pending', count:2 },
+  ],
+  vendors: [
+    { name:'Sample vendor', cat:'Venue', status:'Researching', link:'' },
+  ],
+};
+let S = loadLocal();
+function loadLocal(){ try { return JSON.parse(localStorage.getItem(KEY)) || structuredClone(seed); } catch { return structuredClone(seed); } }
+
+/* ---- Cloud sync (Supabase) ---- */
+const SB_URL = 'https://edwdwuwxxzhlnmrnaldj.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkd2R3dXd4eHpobG5tcm5hbGRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwNTY5MTMsImV4cCI6MjA5MzYzMjkxM30.dKxfSAG4xxfaiTkfJQMXEeEJ6zaAJRr5ZYmxdhPr_5M';
+const DOC_ID = 'main';
+let sb = null;
+try { if (window.supabase) sb = window.supabase.createClient(SB_URL, SB_KEY); } catch(e){ console.warn('Supabase init failed', e); }
+
+let saveTimer = null, applyingRemote = false, pendingRemote = null;
+function save(){
+  localStorage.setItem(KEY, JSON.stringify(S));
+  if(!sb || applyingRemote) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(pushRemote, 500);
+}
+async function pushRemote(){
+  if(!sb) return;
+  setSyncStatus('saving');
+  try {
+    const { error } = await sb.from('wedding_planner_state').upsert({ id: DOC_ID, data: S, updated_at: new Date().toISOString() });
+    if(error) throw error;
+    setSyncStatus('saved');
+  } catch(e){ console.warn('save failed', e); setSyncStatus('offline'); }
+}
+function isEditing(){
+  const el = document.activeElement;
+  return !!el && (el.tagName==='INPUT' || el.tagName==='SELECT' || el.tagName==='TEXTAREA' || el.isContentEditable);
+}
+function applyRemote(data){
+  applyingRemote = true;
+  S = data;
+  localStorage.setItem(KEY, JSON.stringify(S));
+  renderAll();
+  applyingRemote = false;
+  setSyncStatus('synced');
+}
+function subscribeRemote(){
+  sb.channel('wp-'+DOC_ID)
+    .on('postgres_changes', { event:'*', schema:'public', table:'wedding_planner_state', filter:'id=eq.'+DOC_ID }, payload => {
+      const incoming = payload.new && payload.new.data;
+      if(!incoming || JSON.stringify(incoming)===JSON.stringify(S)) return;
+      if(isEditing()){ pendingRemote = incoming; return; }
+      applyRemote(incoming);
+    })
+    .subscribe();
+}
+document.addEventListener('focusout', () => { if(pendingRemote && !isEditing()){ const d = pendingRemote; pendingRemote = null; applyRemote(d); } });
+
+async function boot(){
+  renderAll();
+  if(!sb){ setSyncStatus('local'); return; }
+  setSyncStatus('connecting');
+  try {
+    const { data, error } = await sb.from('wedding_planner_state').select('data').eq('id', DOC_ID).maybeSingle();
+    if(error) throw error;
+    if(data && data.data){ applyRemote(data.data); }
+    else { await pushRemote(); setSyncStatus('synced'); }
+    subscribeRemote();
+  } catch(e){ console.warn('boot/load failed', e); setSyncStatus('offline'); }
+}
+async function resetDemo(){
+  if(confirm('Reset everything back to the sample data? This resets it for BOTH of you.')){
+    S = structuredClone(seed);
+    localStorage.setItem(KEY, JSON.stringify(S));
+    await pushRemote();
+    location.reload();
+  }
+}
+function setSyncStatus(state){
+  const b = document.getElementById('syncBadge'); if(!b) return;
+  const map = { connecting:['connecting…',''], synced:['synced ✓','ok'], saved:['saved ✓','ok'], saving:['saving…',''], offline:['offline — saved on this device','warn'], local:['local only','warn'] };
+  const [t,c] = map[state] || [state,''];
+  b.className = c || '';
+  b.textContent = '● ' + t;
+}
+function renderAll(){
+  renderHeader(); renderDashboard(); renderTasks(); renderBudget(); renderAlloc(); renderGuests(); setupVendorSelects(); renderVendors();
+  const ne = document.getElementById('ideaNotes');
+  if(ne && document.activeElement!==ne) ne.value = S.notes || '';
+}
+const money = n => '₹' + (Number(n)||0).toLocaleString('en-IN');
+
+/* ---------------- Tabs ---------------- */
+document.getElementById('nav').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active', x===b));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id===b.dataset.tab));
+});
+
+/* ---------------- Header ---------------- */
+function renderHeader(){
+  document.querySelectorAll('.names .edit').forEach(el => el.textContent = S.names[el.dataset.key]);
+  document.getElementById('weddingDate').value = S.date;
+  const d = new Date(S.date + 'T00:00:00');
+  const days = Math.ceil((d - new Date().setHours(0,0,0,0)) / 86400000);
+  document.getElementById('cdDays').textContent = isNaN(days) ? '—' : (days >= 0 ? days : 'It’s here! 🎉');
+}
+document.querySelectorAll('.names .edit').forEach(el => el.addEventListener('input', () => { S.names[el.dataset.key] = el.textContent.trim(); save(); }));
+document.getElementById('weddingDate').addEventListener('change', e => { S.date = e.target.value; save(); renderHeader(); renderDashboard(); });
+
+/* ---------------- Dashboard ---------------- */
+function renderDashboard(){
+  const guestsConfirmed = S.guests.filter(g=>g.rsvp==='Confirmed').reduce((a,g)=>a+(+g.count||0),0);
+  const guestsTotal = S.guests.reduce((a,g)=>a+(+g.count||0),0);
+  const tasksDone = S.tasks.filter(t=>t.done).length;
+  const spent = S.budget.reduce((a,b)=>a+(+b.act||0),0);
+  const d = new Date(S.date+'T00:00:00');
+  const days = Math.ceil((d - new Date().setHours(0,0,0,0))/86400000);
+
+  document.getElementById('statCards').innerHTML = [
+    card('Days to go', isNaN(days)?'—':Math.max(days,0), new Date(S.date+'T00:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})),
+    card('Budget used', money(spent), 'of '+money(S.total)+' planned', spent/S.total, 'gold'),
+    card('Tasks done', tasksDone+'/'+S.tasks.length, S.tasks.length-tasksDone+' remaining', tasksDone/S.tasks.length, ''),
+    card('Guests confirmed', guestsConfirmed, 'of '+guestsTotal+' on the list', guestsTotal?guestsConfirmed/guestsTotal:0, 'blush'),
+  ].join('');
+
+  const upcoming = S.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'').localeCompare(b.due||'')).slice(0,5);
+  document.getElementById('upcomingTasks').innerHTML = upcoming.length ? upcoming.map(t=>`
+    <li class="row"><div class="chk" onclick="toggleTaskByName('${esc(t.t)}')"></div>
+      <div class="grow"><div>${esc(t.t)}</div><div class="muted">${fmtDate(t.due)} · ${esc(t.owner)}</div></div>
+    </li>`).join('') : '<div class="empty">All caught up 🌿</div>';
+
+  const top = [...S.budget].sort((a,b)=>(b.act||b.est)-(a.act||a.est)).slice(0,5);
+  const maxV = Math.max(...top.map(b=>b.act||b.est), 1);
+  document.getElementById('budgetSnapshot').innerHTML = top.map(b=>`
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;"><span>${esc(b.cat)}</span><span class="muted">${money(b.act||b.est)}</span></div>
+      <div class="bar gold"><i style="width:${Math.round((b.act||b.est)/maxV*100)}%"></i></div>
+    </div>`).join('');
+}
+function card(label, big, sub, pct, cls=''){
+  const bar = pct!==undefined ? `<div class="bar ${cls}"><i style="width:${Math.min(Math.round((pct||0)*100),100)}%"></i></div>` : '';
+  return `<div class="card stat"><div class="label">${label}</div><div class="big">${big}</div><div class="sub">${sub}</div>${bar}</div>`;
+}
+
+/* ---------------- Checklist ---------------- */
+function renderTasks(){
+  const list = [...S.tasks].sort((a,b)=>(a.done-b.done)||(a.due||'').localeCompare(b.due||''));
+  document.getElementById('taskList').innerHTML = list.length ? list.map(t=>{
+    const i = S.tasks.indexOf(t);
+    return `<li class="row">
+      <div class="chk ${t.done?'done':''}" onclick="toggleTask(${i})">✓</div>
+      <div class="grow"><span class="${t.done?'done-text':''}">${esc(t.t)}</span><div class="muted">${fmtDate(t.due)} · ${esc(t.owner)}</div></div>
+      <button class="del" onclick="delTask(${i})">✕</button>
+    </li>`;}).join('') : '<div class="empty">No tasks yet — add your first below.</div>';
+  const done = S.tasks.filter(t=>t.done).length;
+  document.getElementById('taskSummary').textContent = `${done} of ${S.tasks.length} complete`;
+}
+function addTask(){
+  const t = val('taskName'); if(!t) return;
+  S.tasks.push({ t, due: val('taskDue'), owner: val('taskOwner'), done:false });
+  save(); document.getElementById('taskName').value=''; document.getElementById('taskDue').value='';
+  renderTasks(); renderDashboard();
+}
+function toggleTask(i){ S.tasks[i].done=!S.tasks[i].done; save(); renderTasks(); renderDashboard(); }
+function toggleTaskByName(n){ const t=S.tasks.find(x=>x.t===n); if(t){t.done=!t.done; save(); renderTasks(); renderDashboard();} }
+function delTask(i){ S.tasks.splice(i,1); save(); renderTasks(); renderDashboard(); }
+
+/* ---------------- Budget ---------------- */
+function renderBudget(){
+  const est = S.budget.reduce((a,b)=>a+(+b.est||0),0);
+  const act = S.budget.reduce((a,b)=>a+(+b.act||0),0);
+  const paid = S.budget.reduce((a,b)=>a+(+b.paid||0),0);
+  document.getElementById('budgetTotals').innerHTML =
+    card('Total budget', money(S.total), 'your overall ceiling') +
+    card('Estimated', money(est), (est>S.total?'over by ':'within budget · ')+ (est>S.total?money(est-S.total):money(S.total-est)+' left'), est/S.total, est>S.total?'blush':'') +
+    card('Paid so far', money(paid), money(act-paid)+' still owed', paid/(act||1), 'gold');
+
+  document.getElementById('budgetRows').innerHTML = S.budget.map((b,i)=>`
+    <tr>
+      <td>${esc(b.cat)}</td>
+      <td class="num"><input type="number" value="${b.est}" onchange="editBudget(${i},'est',this.value)" style="width:90px;text-align:right;border:none;" /></td>
+      <td class="num"><input type="number" value="${b.act}" onchange="editBudget(${i},'act',this.value)" style="width:90px;text-align:right;border:none;" /></td>
+      <td class="num"><input type="number" value="${b.paid}" onchange="editBudget(${i},'paid',this.value)" style="width:90px;text-align:right;border:none;" /></td>
+      <td class="num"><button class="del" onclick="delCategory(${i})">✕</button></td>
+    </tr>`).join('') +
+    `<tr style="font-weight:600;"><td>Total</td><td class="num">${money(est)}</td><td class="num">${money(act)}</td><td class="num">${money(paid)}</td><td></td></tr>`;
+}
+function editBudget(i,k,v){ S.budget[i][k]=+v||0; save(); renderBudget(); renderDashboard(); }
+function addCategory(){ const c=val('catName'); if(!c) return; S.budget.push({cat:c, est:+val('catEst')||0, act:0, paid:0}); save(); document.getElementById('catName').value=''; document.getElementById('catEst').value=''; renderBudget(); renderDashboard(); }
+function delCategory(i){ S.budget.splice(i,1); save(); renderBudget(); renderDashboard(); }
+
+/* ---------------- Guest allocation (rooms) ---------------- */
+function renderAlloc(){
+  const groups = ['source','beyond','vendor'];
+  const allCats = [...new Set(groups.flatMap(g=>S.alloc[g].map(r=>r.cat)).filter(Boolean))];
+  document.getElementById('roomCatList').innerHTML = allCats.map(c=>`<option value="${esc(c)}">`).join('');
+  renderAllocTable('source','rowsSource','sumSource');
+  renderAllocTable('beyond','rowsBeyond','sumBeyond');
+  renderAllocTable('vendor','rowsVendor','sumVendor');
+  const rooms = groups.reduce((a,g)=>a+S.alloc[g].length,0);
+  const guests = groups.reduce((a,g)=>a+S.alloc[g].reduce((s,r)=>s+(+r.occ||0),0),0);
+  document.getElementById('allocSummary').textContent = `${guests} guests · ${rooms} rooms total`;
+}
+function renderAllocTable(group, rowsId, sumId){
+  const arr = S.alloc[group];
+  const cell = (i,k) => `<td><input type="text" value="${esc(arr[i][k]||'')}" onchange="editRoom('${group}',${i},'${k}',this.value)"${k==='cat'?' list="roomCatList"':''} /></td>`;
+  document.getElementById(rowsId).innerHTML = arr.map((r,i)=>`
+    <tr>
+      <td class="muted num">${i+1}</td>
+      ${cell(i,'g1')}${cell(i,'g2')}${cell(i,'g3')}${cell(i,'g4')}
+      <td class="num"><input type="number" value="${r.occ}" onchange="editRoom('${group}',${i},'occ',this.value)" /></td>
+      ${cell(i,'cat')}${cell(i,'bldg')}${cell(i,'floor')}
+      <td><button class="del" onclick="delRoom('${group}',${i})">✕</button></td>
+    </tr>`).join('') || '<tr><td colspan="10"><div class="empty">No rooms yet — add one below.</div></td></tr>';
+  const guests = arr.reduce((a,r)=>a+(+r.occ||0),0);
+  document.getElementById(sumId).textContent = `${guests} guests · ${arr.length} rooms`;
+}
+function editRoom(g,i,k,v){ S.alloc[g][i][k] = (k==='occ') ? (+v||0) : v; save(); renderAlloc(); renderDashboard(); }
+function addRoom(g){ S.alloc[g].push({ g1:'', g2:'', g3:'', g4:'', occ:2, cat:'', bldg:'', floor:'' }); save(); renderAlloc(); renderDashboard(); }
+function delRoom(g,i){ if(!confirm('Remove this room?')) return; S.alloc[g].splice(i,1); save(); renderAlloc(); renderDashboard(); }
+
+/* ---------------- Guests (RSVP) ---------------- */
+function renderGuests(){
+  const sel = (i,k,opts,cur) => `<td><select onchange="editGuest(${i},'${k}',this.value)" style="border:none;background:transparent;">${opts.map(o=>`<option ${o===cur?'selected':''}>${o}</option>`).join('')}</select></td>`;
+  document.getElementById('guestRows').innerHTML = S.guests.map((g,i)=>`
+    <tr>
+      <td><input type="text" value="${esc(g.name)}" onchange="editGuest(${i},'name',this.value)" style="border:none;width:100%;" /></td>
+      ${sel(i,'side',['Harsh','Sapna','Both'],g.side)}
+      ${sel(i,'invite',['Save the date','Invited','Not invited'],g.invite)}
+      ${sel(i,'rsvp',['Pending','Confirmed','Declined'],g.rsvp)}
+      <td class="num"><input type="number" value="${g.count}" onchange="editGuest(${i},'count',this.value)" style="border:none;width:60px;text-align:right;" /></td>
+      <td><button class="del" onclick="delGuest(${i})">✕</button></td>
+    </tr>`).join('') || '<tr><td colspan="6"><div class="empty">No guests yet.</div></td></tr>';
+  const conf = S.guests.filter(g=>g.rsvp==='Confirmed').reduce((a,g)=>a+(+g.count||0),0);
+  const dec = S.guests.filter(g=>g.rsvp==='Declined').reduce((a,g)=>a+(+g.count||0),0);
+  const inv = S.guests.reduce((a,g)=>a+(+g.count||0),0);
+  document.getElementById('guestSummary').textContent = `${conf} confirmed · ${dec} declined · ${inv} total`;
+}
+function editGuest(i,k,v){ S.guests[i][k] = (k==='count') ? (+v||0) : v; save(); renderGuests(); renderDashboard(); }
+function addGuest(){ const n=val('gName'); if(!n) return; S.guests.push({name:n, side:val('gSide'), invite:val('gInvite'), rsvp:val('gRsvp'), count:+val('gCount')||1}); save(); document.getElementById('gName').value=''; document.getElementById('gCount').value='1'; renderGuests(); renderDashboard(); }
+function delGuest(i){ S.guests.splice(i,1); save(); renderGuests(); renderDashboard(); }
+
+/* ---------------- Vendors ---------------- */
+const VENDOR_CATS = ['Venue','Caterer','Photographer','Videographer','Decor & Flowers','Makeup & Hair','Music / DJ','Mehndi','Priest / Pandit','Choreographer','Invitations','Transport','Cake & Desserts','Other'];
+const VENDOR_STATUS = ['Researching','Contacted','Quote received','Booked','Advance paid','Paid in full'];
+const VSTYLE = {
+  'Researching':   'background:#efe9dd;color:#8a8170;',
+  'Contacted':     'background:#f5ecd6;color:#9c7a2e;',
+  'Quote received':'background:#f5ecd6;color:#9c7a2e;',
+  'Booked':        'background:#eaeee1;color:#5e6b49;',
+  'Advance paid':  'background:#f7e9e0;color:#b15c39;',
+  'Paid in full':  'background:#f2e7e6;color:#561f2d;',
+};
+function setupVendorSelects(){
+  document.getElementById('vCat').innerHTML = VENDOR_CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+  document.getElementById('vStatus').innerHTML = VENDOR_STATUS.map(s=>`<option>${s}</option>`).join('');
+}
+function vendorHref(link){ return /^https?:\/\//i.test(link) ? link : 'https://'+link; }
+function vendorCard(v,i){
+  return `
+  <div class="card" style="margin-bottom:10px;">
+    <div style="display:flex;align-items:flex-start;gap:12px;">
+      <div class="grow">
+        <div style="font-size:19px;font-family:'Cormorant Garamond',serif;">${esc(v.name)}</div>
+        <div class="muted" style="font-size:13px;">${esc(v.cat)}</div>
+      </div>
+      <select class="status-sel" style="${VSTYLE[v.status]||''}" onchange="editVendor(${i},'status',this.value)">
+        ${VENDOR_STATUS.map(s=>`<option ${s===v.status?'selected':''}>${s}</option>`).join('')}
+      </select>
+      <button class="del" onclick="delVendor(${i})">✕</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;align-items:center;">
+      <input type="text" value="${esc(v.link||'')}" placeholder="Link to their work (Instagram / website)" onchange="editVendor(${i},'link',this.value)" style="flex:1;" />
+      ${v.link?`<a href="${esc(vendorHref(v.link))}" target="_blank" rel="noopener" class="btn ghost sm" style="white-space:nowrap;text-decoration:none;">View work ↗</a>`:''}
+    </div>
+  </div>`;
+}
+function vendorSummary(list){
+  const by={}; list.forEach(v=>by[v.status]=(by[v.status]||0)+1);
+  const parts = VENDOR_STATUS.filter(s=>by[s]).map(s=>`${by[s]} ${s.toLowerCase()}`);
+  return `${list.length} vendor${list.length>1?'s':''} · ${parts.join(' · ')}`;
+}
+function renderVendors(){
+  const f = document.getElementById('vFilter');
+  const prev = f.value || 'All categories';
+  const present = VENDOR_CATS.filter(c => S.vendors.some(v=>v.cat===c));
+  const extra = [...new Set(S.vendors.map(v=>v.cat).filter(c=>!VENDOR_CATS.includes(c)))];
+  const filterCats = [...present, ...extra];
+  f.innerHTML = ['All categories', ...filterCats].map(c=>`<option ${c===prev?'selected':''}>${esc(c)}</option>`).join('');
+  const sel = f.value;
+  const container = document.getElementById('vendorCards');
+  if(!S.vendors.length){ container.innerHTML = '<div class="empty">No vendors yet — add one below.</div>'; return; }
+  const cats = sel==='All categories' ? filterCats : [sel];
+  container.innerHTML = cats.map(cat=>{
+    const list = S.vendors.map((v,i)=>({v,i})).filter(o=>o.v.cat===cat);
+    if(!list.length) return '';
+    return `<div style="margin-bottom:22px;">
+      <div class="section-title" style="margin-bottom:10px;">
+        <h3 style="font-size:22px;">${esc(cat)}</h3>
+        <span class="note">${vendorSummary(list.map(o=>o.v))}</span>
+      </div>
+      ${list.map(o=>vendorCard(o.v,o.i)).join('')}
+    </div>`;
+  }).join('') || '<div class="empty">No vendors in this category yet.</div>';
+}
+function editVendor(i,k,v){ S.vendors[i][k]=v; save(); renderVendors(); }
+function addVendor(){ const n=val('vName'); if(!n) return; S.vendors.push({name:n, cat:val('vCat'), status:val('vStatus'), link:val('vLink')}); save(); document.getElementById('vName').value=''; document.getElementById('vLink').value=''; renderVendors(); }
+function delVendor(i){ if(!confirm('Remove this vendor?')) return; S.vendors.splice(i,1); save(); renderVendors(); }
+
+/* ---------------- Inspiration ---------------- */
+const notesEl = document.getElementById('ideaNotes');
+notesEl.value = S.notes || '';
+notesEl.addEventListener('input', () => { S.notes = notesEl.value; save(); });
+
+/* ---------------- Helpers ---------------- */
+function val(id){ return document.getElementById(id).value.trim(); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(d){ if(!d) return 'No date'; return new Date(d+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}); }
+
+/* ---------------- Init ---------------- */
+boot();
+</script>
+</body>
+</html>
