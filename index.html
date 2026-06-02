@@ -408,7 +408,6 @@ const seed = {
     { cat:'Venue', est:0, act:0, paid:0 },
     { cat:'Catering', est:0, act:0, paid:0 },
   ],
-  total: 0,
   alloc: { source: [], beyond: [], vendor: [] },
   guests: [
     { name:'Sample guest', side:'Both', invite:'Invited', rsvp:'Pending', count:2 },
@@ -525,12 +524,13 @@ function renderDashboard(){
   const guestsTotal = S.guests.reduce((a,g)=>a+(+g.count||0),0);
   const tasksDone = S.tasks.filter(t=>t.done).length;
   const spent = S.budget.reduce((a,b)=>a+(+b.act||0),0);
+  const paidTotal = S.budget.reduce((a,b)=>a+(+b.paid||0),0);
   const d = new Date(S.date+'T00:00:00');
   const days = Math.ceil((d - new Date().setHours(0,0,0,0))/86400000);
 
   document.getElementById('statCards').innerHTML = [
     card('Days to go', isNaN(days)?'—':Math.max(days,0), new Date(S.date+'T00:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})),
-    card('Budget used', money(spent), 'of '+money(S.total)+' planned', spent/S.total, 'gold'),
+    card('Budget (actual)', money(spent), money(paidTotal)+' paid so far', spent?paidTotal/spent:0, 'gold'),
     card('Tasks done', tasksDone+'/'+S.tasks.length, S.tasks.length-tasksDone+' remaining', tasksDone/S.tasks.length, ''),
     card('Guests confirmed', guestsConfirmed, 'of '+guestsTotal+' on the list', guestsTotal?guestsConfirmed/guestsTotal:0, 'blush'),
   ].join('');
@@ -583,8 +583,8 @@ function renderBudget(){
   const act = S.budget.reduce((a,b)=>a+(+b.act||0),0);
   const paid = S.budget.reduce((a,b)=>a+(+b.paid||0),0);
   document.getElementById('budgetTotals').innerHTML =
-    card('Total budget', money(S.total), 'your overall ceiling') +
-    card('Estimated', money(est), (est>S.total?'over by ':'within budget · ')+ (est>S.total?money(est-S.total):money(S.total-est)+' left'), est/S.total, est>S.total?'blush':'') +
+    card('Estimated', money(est), 'total estimated cost') +
+    card('Actual', money(act), (act>est ? 'over estimate by '+money(act-est) : money(est-act)+' under estimate'), est?act/est:0, act>est?'blush':'') +
     card('Paid so far', money(paid), money(act-paid)+' still owed', paid/(act||1), 'gold');
 
   document.getElementById('budgetRows').innerHTML = S.budget.map((b,i)=>`
